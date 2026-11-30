@@ -319,6 +319,18 @@
     transition: background-color 0.2s, color 0.2s;
   }
   .btn-line:hover { background: var(--cream); color: var(--graphite); }
+  /* кнопка ведёт себя как ссылка, но это <button> — нужен сброс оформления */
+  button.btn-line { background: transparent; color: var(--cream); font: inherit; cursor: pointer; }
+  button.btn-line:hover { color: var(--graphite); }
+
+  /* Заявка на запчасти: та же форма, но модальным окном */
+  .parts-lead { padding: 0; border: 0; background: transparent; width: min(94vw, 460px); }
+  .parts-lead::backdrop { background: rgba(10, 10, 9, 0.86); }
+  .parts-lead .sheet { position: relative; border-radius: 18px; padding-top: 44px; }
+  .parts-lead__close { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: transparent; color: var(--graphite); }
+  .parts-lead__close:hover { color: var(--bronze-deep); }
+  .parts-lead__title { font: 400 clamp(1.25rem, 2.6vw, 1.6rem)/1.1 var(--display); letter-spacing: 0.06em; text-transform: uppercase; padding-right: 40px; }
+  .parts-lead__lede { margin: 10px 0 22px; color: var(--graphite-dim); }
   @media (min-width: 900px) { .parts { grid-template-columns: 1fr auto; gap: 40px; } }
 
   /* Видеоотзывы: вертикальные вырезы, листаются вбок */
@@ -628,7 +640,7 @@
           <h2 id="parts-h">Запчасти, обвесы, диски</h2>
           <p>Привозим не только машины. В заявке укажите модель машины и нужную деталь.</p>
         </div>
-        <a class="btn-line" href="https://t.me/SIAMOTORS_agent?start=site_parts">Заявка на запчасти</a>
+        <button class="btn-line" type="button" data-parts-open>Заявка на запчасти</button>
       </div>
     </div>
   </section>
@@ -747,6 +759,23 @@
 <dialog class="player" aria-label="Видеоотзыв">
   <video controls playsinline preload="none"></video>
   <button class="player__close" type="button" aria-label="Закрыть" onclick="this.closest('dialog').close()"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
+</dialog>
+
+<dialog class="parts-lead" id="parts-form" aria-labelledby="parts-form-title">
+  <div class="sheet">
+    <button class="parts-lead__close" type="button" aria-label="Закрыть" onclick="this.closest('dialog').close()"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
+    <h2 class="parts-lead__title" id="parts-form-title">Заявка на запчасти</h2>
+    <p class="parts-lead__lede">Напишите, что нужно, и оставьте контакт — менеджер посчитает цену и срок.</p>
+    <form class="lead" data-lead data-preview novalidate>
+      <input type="hidden" name="source" value="site_parts">
+      <div class="field"><label class="field__label" for="p-name">Как к вам обращаться</label><input id="p-name" name="name" type="text" autocomplete="name" aria-describedby="p-name-err" required><span class="field__err" id="p-name-err"></span></div>
+      <div class="field"><label class="field__label" for="p-contact">Телефон или ник в Telegram</label><input id="p-contact" name="contact" type="text" autocomplete="tel" placeholder="+7 999 123-45-67 или @username" aria-describedby="p-contact-err" required><span class="field__err" id="p-contact-err"></span></div>
+      <div class="field"><label class="field__label" for="p-parts">Что нужно</label><input id="p-parts" name="car" type="text" placeholder="Например, бампер и фары на Haval Raptor"><span class="field__err"></span></div>
+      <div class="field"><label class="check"><input type="checkbox" name="consent" aria-describedby="p-consent-err" required><span>Даю <a href="consent.html">согласие на обработку персональных данных</a> и принимаю <a href="privacy.html">политику</a></span></label><span class="field__err" id="p-consent-err"></span></div>
+      <button class="tag" type="submit" disabled>Отправить заявку</button>
+      <p class="lead__status" role="status" aria-live="polite"></p>
+    </form>
+  </div>
 </dialog>
 
 <script src="data.js"></script>
@@ -966,6 +995,19 @@
     group.addEventListener('focusin', (e) => hold('focus', e.target.matches(':focus-visible')));
     group.addEventListener('focusout', () => hold('focus', false));
     new IntersectionObserver(([e]) => hold('away', !e.isIntersecting)).observe(document.querySelector('.hero'));
+  })();
+
+  // Заявка на запчасти: форма открывается модальным окном, а не уводит в бота.
+  (() => {
+    const dialog = document.querySelector('#parts-form');
+    const openers = document.querySelectorAll('[data-parts-open]');
+    if (!dialog || !openers.length) return;
+    openers.forEach((btn) => btn.addEventListener('click', () => {
+      if (!dialog.open) dialog.showModal();
+      const name = dialog.querySelector('input[name="name"]');
+      if (name && !name.value) name.focus({ preventScroll: true });
+    }));
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
   })();
 </script>
 </body>
