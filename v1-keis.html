@@ -333,8 +333,8 @@
   .parts-lead__lede { margin: 10px 0 22px; color: var(--graphite-dim); }
   /* Плавное появление: окно всплывает, фон проявляется.
      Под «уменьшить движение» тоже анимируем — иначе на десктопе окно появляется рывком. */
-  .parts-lead[open] { animation: parts-in 240ms var(--ease); }
-  .parts-lead[open]::backdrop { animation: parts-fade 240ms var(--ease); }
+  .parts-lead[open] { animation: parts-in 340ms var(--ease); }
+  .parts-lead[open]::backdrop { animation: parts-fade 340ms var(--ease); }
   @keyframes parts-in { from { opacity: 0; transform: translateY(14px) scale(0.985); } }
   @keyframes parts-fade { from { opacity: 0; } }
   @media (min-width: 900px) { .parts { grid-template-columns: 1fr auto; gap: 40px; } }
