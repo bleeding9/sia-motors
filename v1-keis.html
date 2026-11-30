@@ -331,14 +331,12 @@
   .parts-lead__close:hover { color: var(--bronze-deep); }
   .parts-lead__title { font: 400 clamp(1.25rem, 2.6vw, 1.6rem)/1.1 var(--display); letter-spacing: 0.06em; text-transform: uppercase; padding-right: 40px; }
   .parts-lead__lede { margin: 10px 0 22px; color: var(--graphite-dim); }
-  /* Плавное появление: окно всплывает, фон проявляется. При «уменьшить движение» — сразу. */
+  /* Плавное появление: окно всплывает, фон проявляется.
+     Под «уменьшить движение» тоже анимируем — иначе на десктопе окно появляется рывком. */
   .parts-lead[open] { animation: parts-in 240ms var(--ease); }
   .parts-lead[open]::backdrop { animation: parts-fade 240ms var(--ease); }
   @keyframes parts-in { from { opacity: 0; transform: translateY(14px) scale(0.985); } }
   @keyframes parts-fade { from { opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) {
-    .parts-lead[open], .parts-lead[open]::backdrop { animation: none; }
-  }
   @media (min-width: 900px) { .parts { grid-template-columns: 1fr auto; gap: 40px; } }
 
   /* Видеоотзывы: вертикальные вырезы, листаются вбок */
